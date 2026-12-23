@@ -1,94 +1,42 @@
-# Replication materials for Confirmatory Factor Analysis (CFA) and Latent Profile Analysis (LPA) presented in An Augmented Triangular Theory of the Expression of Love
+# Love-project replication package
 
-## Content
-This repo includes replication files for the CFA and LPA analysis in An Augmented Triangular Theory of the Expression of Love paper.
+## Run
 
-## Sharing / Access Information
+Extract the ZIP, open a terminal in this folder, and run:
 
-### Files
+```sh
+Rscript --vanilla setup.R
+Rscript --vanilla run_all.R --check
+Rscript --vanilla run_all.R
+```
 
-- **CFA_Rcode.R**  
-  R code for the Confirmatory Factor Analysis (CFA) conducted in this paper.
+R 4.1 or newer is required. Setup installs missing packages from CRAN into `.library/` and needs internet access. Existing packages are reused; versions are not locked to the historical environment. The analysis was tested with R 4.5.3, missForest 1.6.1, ranger 0.18.0, tidyLPA 2.0.2 and mclust 6.1.3. Each stage records its full `sessionInfo.txt`.
 
-- **LPA_Rcode.R**  
-  R code for the Latent Profile Analysis (LPA) conducted in this paper. This script uses the same dataset imputed in `CFA_Rcode.R`.
+The six uploadable files are:
 
-- **love_may.xls**  
-  Final dataset used in this study.
+| File | Purpose |
+|---|---|
+| `love_may.xls` | Supplied eligible sample, 253 participants |
+| `analysis.R` | All statistical analyses and reporting, in named stage functions |
+| `run_all.R` | Execution order, settings, isolated R processes and logging |
+| `setup.R` | Dependency installation |
+| `README.md` | Instructions, methods and verification limits |
+| `.gitignore` | Excludes generated results and local libraries |
 
----
+Upload these six files to the repository root. No manuscript copy, original-script archive or generated output is needed. Running the package creates a new `results/run_.../` folder; existing runs are retained. All seven stages must show `COMPLETE` in `run_status.csv`. A failed stage stops execution and records its error in `console.log`.
 
-### Dataset Overview
-- **Source:** Directly collected by the authors.  
-- **Size:**  
-  - Final analytic sample: 253 participants (after excluding participants who answered less than 70% of the questions.)  
-  - Original survey respondents: 279 participants  
+## Analyses and outputs
 
----
+Execution order follows the named sections in `analysis.R`:
 
-### Variable Description
+1. `00_prepare`: conversion, two-stage imputation, raw/completed datasets and preservation checks.
+2. `04_descriptives`: item descriptives, current subscale correlations, and TLS–T-TELS correlations excluding shared items.
+3. `05_lpa_original`: TLS, current T-TELS and discrepancy LPAs; equal variances and zero within-profile covariances, two to five classes, with the manuscript's four/four/three-class solutions retained; profile plots and fitted models.
+4. `07_reporting`: demographics, reliability, missingness, fit tables, assignments, profile means/counts, satisfaction F/R², estimated marginal means with 95% intervals, and Tukey comparisons.
+5. `01_profile_revised`: 3 × 2 profile tests, decomposition, and raw/standardized comparisons of 10 orientation partitions, 15 domain pairings and 60 joint layouts.
+6. `02_weight_sensitivity`: the manuscript's moderate/substantial random-weight sensitivity analyses, 1,000 repetitions.
+7. `03_orientation`: incremental orientation associations beyond the three expressive-domain scores.
 
-#### Meta variables
-- `id`: Unique participant identifier  
+Profile, weight and orientation tables are in `Profile_Framework_Results/`, `Weight_Sensitivity_Results/` and `Orientation_Results/` within the run folder. Other outputs are in the named stage folders. Report-ready CSV files accompany the retained plots and Word tables.
 
-#### Scale variables
 
-**Sternberg’s Love Theory items**  
-- Variables starting with `a` or `b`  
-  - `a`: Current relationship  
-  - `b`: Ideal relationship  
-- First digit after the prefix indicates the subscale:  
-  - `1`: Intimacy (e.g., `a1-1`, `b1-3`)  
-  - `2`: Commitment  
-  - `3`: Passion  
-- The second digit after the hyphen refers to the item number within the same subscale.
-  
-**ATTEL scale items**  
-- Variables starting with `c` or `d`  
-  - `c`: Current relationship  
-  - `d`: Ideal relationship  
-- First digit after the prefix indicates the subscale:  
-  - `1`: Dependence  
-  - `2`: Independence  
-  - `3`: Constraints  
-  - `4`: Freedom  
-  - `5`: Lack of control  
-  - `6`: Control  
-- The second digit after the hyphen refers to the item number within the same subscale.
-**Single-item relationship evaluations**  
-- `Q276`: How satisfied are (or were) you with your relationship with your partner?  
-- `Q277`: How satisfied are (or were) you with your partner in your relationship?  
-
-**Response scale (7-point Likert):**  
-1 = Extremely Dissatisfied  
-2 = Very Dissatisfied  
-3 = Somehow Dissatisfied  
-4 = Mixed  
-5 = Somewhat Satisfied  
-6 = Very Satisfied  
-7 = Extremely Satisfied  
-
----
-
-### Demographic and relationship background variables
-- `Q265`: Age (numeric)  
-- `Q267`: Gender (Male / Female / Other / Prefer not to answer)  
-- `Q268`: Currently in a relationship? (Yes/No) 
-- `Q275`: Ethnicity  
-  - Asian  
-  - Asian American  
-  - White or Caucasian  
-  - Black or African American  
-  - Hispanic or Latino  
-  - American Indian or Alaska Native  
-  - Two or more races  
-  - Other  
-  - Prefer not to answer  
-
----
-
-### Missing Data Handling
-- Missing values were imputed using the `missForest` package in R.
-
-## Reproducibility
-The analysis was conducted using R version 4.4.1. The file [systemsession.txt](systemsession.txt) contains the R session information, including the R version and all package versions used in the analysis, to ensure reproducibility.
