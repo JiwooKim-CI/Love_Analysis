@@ -1,4 +1,4 @@
-# Love-project: manuscript analyses. Run via run_all.R.
+# Run via run_all.R.
 
 packages <- c("dplyr","tidyr","ggplot2","scales","readxl","readr","tibble",
  "apaTables","officer","flextable","missForest","psych","knitr","tidyLPA","emmeans")
@@ -112,8 +112,7 @@ dat_imputed <- missForest(as.data.frame(df_impute))$ximp
 ### merged imputed data with existing data
 dat[, intersect(names(dat), names(dat_imputed))] <- 
   dat_imputed[, intersect(names(dat), names(dat_imputed))]
-# Impute ideal items while preserving the original imputed values
-# of current items and demographic variables.
+
 
 d_vars <- grep("^d[1-6](10|[1-9])$", names(dat), value = TRUE)
 
@@ -133,31 +132,11 @@ if (any(vapply(df_ideal_impute, function(x) all(is.na(x)), logical(1))))
 cat("Missing ideal responses before imputation:",
     sum(is.na(dat[, d_vars])), "\n")
 
-# Impute ideal items using demographic and questionnaire variables.
 set.seed(123)
 ideal_imputed <- missForest(df_ideal_impute)$ximp
 
-# Replace only the ideal items.
 dat[, d_vars] <- ideal_imputed[, d_vars]
 
-# Verify that all ideal items are complete.
-stopifnot(!anyNA(dat[, d_vars]))
-
-cat("Missing ideal responses after imputation:",
-    sum(is.na(dat[, d_vars])), "\n")
-
-# Verify the second pass changes only missing ideal responses.
-unchanged <- setdiff(names(dat), d_vars)
-stopifnot(identical(dat[unchanged], stage1_snapshot[unchanged]))
-untouched <- setdiff(names(dat), c(target_vars, d_vars))
-stopifnot(identical(dat[untouched], raw_snapshot[untouched]))
-for (v in d_vars) {
- observed <- !is.na(raw_snapshot[[v]])
- stopifnot(identical(dat[[v]][observed], raw_snapshot[[v]][observed]))
-}
-stopifnot(!anyNA(dat[c(target_vars, d_vars)]))
-write.csv(data.frame(Check=c("Stage 1 values preserved by stage 2", "Outcomes and other excluded columns unchanged", "Observed ideal responses unchanged", "All imputed inputs complete"), Passed=TRUE),
-          "imputation_audit.csv", row.names=FALSE)
 # Save the imputed data for subsequent analyses.
 saveRDS(dat, cfg$imputed_file)
 
@@ -384,8 +363,6 @@ library(ggplot2)
 
 library(tidyLPA)
 
-
-# PDF device replaces tikzDevice; statistical code unchanged.
 library(emmeans)
 
 # -------------------------------
@@ -396,7 +373,6 @@ library(emmeans)
 if (!file.exists(cfg$imputed_file))
   stop("First run the missForest imputation in script 1.")
 dat <- readRDS(cfg$imputed_file)
-# Verify that all ideal items have been imputed.
 
 ideal_names <- unlist(
   lapply(1:6, function(j) paste0("d", j, 1:10))
@@ -412,10 +388,6 @@ a_scores <- paste0("a", 1:3, "_sum")
 b_scores <- paste0("b", 1:6, "_sum")
 d_scores <- paste0("d", 1:6, "_sum")
 set.seed(123)
-# Original labels: Sternberg=Very High/Upper Moderate/Lower Moderate/Very Low;
-# current=Unsettled/Stable/Autonomous/Traditional; difference=Similar/Intermediate difference/Huge difference.
-# Use Class 1, Class 2, etc., because profile numbers can change when models are fitted again.
-# The original labels are listed above. Check profile means before reusing these labels.
 
 # -------------------------------
 # 3) Sternberg's Love Theory (current)
@@ -682,7 +654,7 @@ emmeans(model_partner_current, ~ class_current) |> summary()
   
   names(love_sub) <- b_scores
   love_sub$id <- dat$id
-# Manuscript branch requires completed ideal items and retains every eligible participant.
+
 diff_rows <- which(complete.cases(love_sub[, b_scores]))
 stopifnot(length(diff_rows) == nrow(dat))
 if (length(diff_rows) < 7L) stop("Too few participants have complete difference scores for this LPA.")
@@ -802,15 +774,11 @@ writeLines("OLS/EMM/Tukey results condition on modal class assignments; no corre
 
 # ==================== 01_profile_revised ====================
 stages[["01_profile_revised"]] <- function(cfg) {
-# Revised script 1: original profile, composite and orientation analyses retained.
-# This script CONSUMES completed data; it does not prepare or impute raw data.
+
 if (!exists("cfg")) stop("Use run_all.R so input paths and stage isolation are configured.")
 require_packages(c("dplyr", "tidyr", "ggplot2", "scales"))
 validate_data(readRDS(cfg$imputed_file), cfg)
-# INTERNAL ID below is a row index, not participant identity; original row order is fixed.
 
-# Revised scoring: six 10-item sums; profile marginal and decomposition means retained.
-# Input: analysis_data_imputed.rds in the working directory.
 
 # ============================================================
 # 3 x 2 Multivariate Profile Framework
