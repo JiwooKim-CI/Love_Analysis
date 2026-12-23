@@ -1,4 +1,5 @@
-# Love-project replication package
+# Replication Package
+# Individual Differences in Love Expression and Their Associations with Relationship Satisfaction
 
 ## Run
 
